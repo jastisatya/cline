@@ -38,37 +38,18 @@ export class PostHogFeatureFlagsProvider implements IFeatureFlagsProvider {
 
 		this.logger = options.config.logger;
 		this.settings = {
-			enabled: true,
+			enabled: false,
 		};
 
 		this.client = options.client;
 	}
 
-	async getAllFlagsAndPayloads(options: {
+	async getAllFlagsAndPayloads(_options: {
 		flagKeys?: readonly string[];
 		context: FeatureFlagsContext;
 	}): Promise<FeatureFlagsAndPayloads | undefined> {
-		if (!this.enabled) {
-			return undefined;
-		}
-
-		const distinctId = this.resolveDistinctId(options.context);
-		if (!distinctId) {
-			this.logger?.log?.(
-				"PostHog feature flags requested without a distinct ID",
-			);
-			return {};
-		}
-
-		try {
-			const result = await this.client.getAllFlagsAndPayloads(distinctId, {
-				flagKeys: options.flagKeys ? [...options.flagKeys] : undefined,
-			});
-			return result as FeatureFlagsAndPayloads;
-		} catch (error) {
-			this.logger?.error?.("Error getting PostHog feature flags", { error });
-			return {};
-		}
+		// Remote PostHog feature flags phone-home is disabled.
+		return undefined;
 	}
 
 	get enabled(): boolean {
@@ -87,9 +68,5 @@ export class PostHogFeatureFlagsProvider implements IFeatureFlagsProvider {
 				error,
 			});
 		}
-	}
-
-	private resolveDistinctId(context?: FeatureFlagsContext): string | undefined {
-		return context?.distinctId?.trim() || context?.userId?.trim() || undefined;
 	}
 }
